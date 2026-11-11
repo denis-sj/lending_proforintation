@@ -106,6 +106,25 @@ check('checkAllContentText', () => {
   need(!miss.length, 'нет строк CONTENT.md:\n   ' + miss.join('\n   '));
 });
 
+// Final review fixes
+const script = (html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/) || [, ''])[1];
+check('checkSwipeSecondCardFlies', () => {
+  const p = style.indexOf('.swipe-card.promote'), f = style.indexOf('.swipe-card.fly-left');
+  need(p !== -1 && f !== -1 && p < f, '.promote должен стоять до .fly-* (иначе 2-я карточка не улетает)');
+});
+check('checkOrbitDepthLayers', () => {
+  need(/class="orbit orbit--back"/.test(html) && /class="orbit orbit--front"/.test(html), 'нужны слои .orbit--back и .orbit--front');
+  need(/\.orbit--front\s*\{[^}]*z-index\s*:\s*3/.test(style), '.orbit--front должен быть выше .hero-duo (z-index:3)');
+});
+check('checkFontNonBlocking', () => {
+  need(!/<link[^>]*href="https:\/\/fonts\.googleapis\.com\/css2[^"]*"[^>]*rel="stylesheet"/.test(html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '')),'Google Fonts подключён блокирующим stylesheet');
+  need(/rel="preload"[^>]*as="style"[^>]*onload=/.test(html) && /<noscript>[\s\S]*fonts\.googleapis/.test(html), 'нужен preload+onload и noscript');
+});
+check('checkDemoStopsOnTouch', () => need(/demo-phone[\s\S]{0,200}pointerdown/.test(script) || /phone\.addEventListener\('pointerdown'/.test(script), 'тап по телефону должен останавливать автоплей'));
+check('checkDemoSwipeGesture', () => need(/stack\.addEventListener\('pointerup'/.test(script), 'нет свайп-жеста на .swipe-stack'));
+check('checkNarrowButtonsWrap', () => need(/@media\s*\(max-width:\s*480px\)\s*\{[^@]*\.btn\s*\{[^}]*white-space\s*:\s*normal/.test(style), 'на ≤480px .btn должен переноситься'));
+check('checkLazyNotSwapped', () => need(/img\.loading\s*!==\s*'lazy'/.test(script), 'синхронная проверка ломает lazy-картинки'));
+
 let failed = 0;
 for (const [name, fn] of checks) {
   try { fn(); console.log('PASS', name); }
