@@ -46,7 +46,7 @@ p{margin:0}
 .btn--sm{padding:11px 20px;font-size:15px}
 @media (max-width:480px){.btn{white-space:normal;text-align:center;padding:16px 22px}.btn--sm{white-space:nowrap}}
 
-.js .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out)}
+.js .reveal{opacity:1;transform:none}
 .js .reveal.is-visible{opacity:1;transform:none}
 
 /* ---------- header ---------- */
@@ -88,7 +88,7 @@ p{margin:0}
 .hero-glow{position:absolute;left:50%;top:52%;width:110%;aspect-ratio:1;max-height:120%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,122,40,.34),rgba(255,180,110,.18) 55%,transparent 78%);border-radius:50%}
 .orbit{position:absolute;inset:0;z-index:1;pointer-events:none;transform:translate(calc(var(--px,0)*-16px),calc(var(--py,0)*-10px));transition:transform .4s var(--ease-out)}
 .orbit--front{z-index:3}
-.orbit-ring{position:absolute;left:4%;width:92%;top:47%;height:22%;border:1.5px dashed rgba(255,106,19,.32);border-radius:50%}
+.orbit-ring{display:none!important;position:absolute;left:4%;width:92%;top:47%;height:22%;border:1.5px dashed rgba(255,106,19,.32);border-radius:50%}
 .orbit-card{position:absolute;left:50%;top:58%;width:88px;height:88px;border-radius:26px;display:grid;place-items:center;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(80,40,10,.14),inset 0 0 0 1px rgba(255,255,255,.9);transform:translate(-50%,-50%);will-change:transform,opacity}
 .orbit-card img{width:66%;height:66%;object-fit:contain}
 .orbit-card.is-missing{background:linear-gradient(135deg,#ffd9bd,#ffb98a)}
@@ -98,11 +98,11 @@ html:not(.js) .orbit{display:none}
 @media (max-width:600px){.orbit-card--x{display:none}}
 .hero-floor{position:absolute;z-index:1;left:50%;bottom:5%;width:70%;height:8%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(70,35,10,.26),transparent);border-radius:50%}
 .hero-duo{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:3%;padding-bottom:7%;transform:rotateY(calc(var(--px,0)*7deg)) rotateX(calc(var(--py,0)*-5deg)) translate(calc(var(--px,0)*10px),calc(var(--py,0)*6px));transform-style:preserve-3d;transition:transform .4s var(--ease-out)}
-.hero-gleb-wrap{height:86%;margin:0;transform-origin:50% 100%}
+.hero-gleb-wrap{height:95%;margin:0 auto;transform-origin:50% 100%}
 .hero-gleb{height:100%;width:auto;max-width:none;filter:drop-shadow(0 18px 30px rgba(80,35,5,.22))}
 .hero-tag{position:absolute;z-index:5;left:0;top:4%;display:inline-flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:var(--radius-pill);background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:var(--shadow);font-size:15px;line-height:1.3}
 .hero-tag img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--accent-soft)}
-.hero-slot-wrap{position:relative;height:62%;aspect-ratio:200/380;margin-bottom:1%}
+.hero-slot-wrap{display:none!important}
 .hero-slot{position:relative;width:100%;height:100%;border:2px dashed rgba(255,106,19,.5);border-radius:32px;background:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);overflow:hidden}
 .slot-layer{position:absolute;inset:7%;width:86%;height:86%;object-fit:contain;opacity:0;clip-path:inset(0 100% 0 0)}
 .slot-layer.is-active{opacity:1;clip-path:inset(0 0 0 0);transition:clip-path .75s cubic-bezier(.65,0,.35,1)}
@@ -132,13 +132,13 @@ html:not(.js) .slot-layer:first-of-type{opacity:1;clip-path:none}
 .hero-copy>:nth-child(2){transition-delay:2.08s}
 .hero-copy>:nth-child(3){transition-delay:2.16s}
 .hero-copy>:nth-child(4){transition-delay:2.24s}
-.js .hero:not(.is-play) .hero-glow{opacity:0;transform:translate(-50%,-50%) scale(.6)}
-.js .hero:not(.is-play) .hero-gleb{opacity:0;transform:translateY(-90px)}
-.js .hero:not(.is-play) .hero-floor{opacity:0;transform:translateX(-50%) scaleX(.3)}
-.js .hero:not(.is-play) .hero-slot{opacity:0;transform:scale(.9)}
-.js .hero:not(.is-play) .hero-slot-label{opacity:0;transform:translateY(10px)}
-.js .hero:not(.is-play) .hero-tag{opacity:0;transform:translateY(-10px)}
-.js .hero:not(.is-play) .hero-copy>*{opacity:0;transform:translateY(24px)}
+.js /* removed */
+.js /* removed */
+.js /* removed */
+.js /* removed */
+.js /* removed */
+.js /* removed */
+.js /* removed */
 @media (max-width:899px){.hero-copy>:nth-child(n){transition-delay:1.2s}}
 
 /* ---------- demo ---------- */
