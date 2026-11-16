@@ -113,7 +113,7 @@ p{margin:0}
 /* parents: a wall calendar whose pages flip down one by one */
 .plan-sec{position:relative;height:360vh;margin-top:110px}
 .plan-pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center}
-.stks{position:absolute;inset:0;pointer-events:none;z-index:5}
+.stks{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:clip}
 .parents{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:64px;align-items:center;width:100%}
 .parents h2{font-size:clamp(28px,4.4vw,64px);font-weight:700;letter-spacing:-.045em;line-height:1}
 .plan{position:relative;background:var(--white);border-radius:28px;padding:34px 30px 26px;box-shadow:0 30px 60px rgba(27,26,24,.12);display:flex;flex-direction:column;gap:12px}
@@ -510,6 +510,7 @@ p{margin:0}
 
 /* price: a cinema ticket assembled from two halves */
 #price{overflow-x:clip}
+@media (max-width:900px){#share{overflow-x:clip}}
 .flap{display:flex;gap:.08em;font-size:clamp(34px,5vw,72px);font-weight:700;letter-spacing:0;perspective:600px}
 .flap span{position:relative;display:inline-flex;align-items:center;justify-content:center;width:1.02em;height:1.2em;border-radius:.14em;background:var(--night);color:var(--white);line-height:1;box-shadow:0 10px 20px rgba(27,26,24,.18)}
 .flap span::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.6)}
@@ -628,7 +629,18 @@ p{margin:0}
 .holl h2{position:relative;z-index:2;text-align:center;font-size:clamp(26px,3vw,46px);font-weight:700;letter-spacing:-.045em;line-height:1.08;max-width:1160px;padding:0 var(--gl)}
 .holl-nu{white-space:nowrap;transition:color .5s ease}
 .holl-nu.off{color:#9A948A}
-.holl-or{color:var(--fox);white-space:nowrap}
+.holl-or{position:relative;color:var(--fox);white-space:nowrap}
+/* a plain «?» centred under «Холланда»: hover (mouse) or tap (touch) opens a short plain-words explanation right under it */
+.holl h2:has(.holl-q){margin-bottom:max(.5em,22px)}
+.holl-d{position:relative}
+.holl-q{position:absolute;left:0;top:100%;transform:translateX(-135%) rotate(14deg);margin-top:.04em;padding:0;border:0;background:none;color:var(--ink);opacity:.28;font-family:var(--font);font-size:max(.42em,18px);font-weight:600;line-height:1;letter-spacing:0;cursor:pointer;transition:opacity .2s ease,transform .2s ease}
+.holl-q::after{content:"";position:absolute;inset:-12px -16px}
+.holl-q:hover,.holl-q:focus-visible,.holl-q[aria-expanded="true"]{opacity:.85}
+.holl-q:focus-visible{outline:3px solid var(--fox);outline-offset:4px;border-radius:6px}
+.holl-tip{position:absolute;left:0;top:0;z-index:6;width:min(400px,calc(100vw - 32px));padding:16px 18px;border-radius:16px;background:var(--ink);color:rgba(255,255,255,.9);font-size:15px;font-weight:300;line-height:1.55;letter-spacing:0;text-align:left;white-space:normal;box-shadow:0 18px 40px rgba(27,26,24,.22);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease,visibility 0s .2s}
+.holl-tip b{font-weight:500;color:var(--white)}
+.holl h2.tip-on .holl-tip{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .2s ease}
+@media (hover:hover){.holl h2:has(.holl-q:hover) .holl-tip{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .2s ease}}
 @media (min-width:1101px){.holl h2{white-space:nowrap;max-width:none}}
 .holl-ink{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
 .holl-ink g{fill:none;stroke:var(--fox);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -718,7 +730,7 @@ p{margin:0}
 
   <section class="holl" id="method" data-bg="#ECEFE8" aria-label="Метод Холланда">
     <div class="holl-pin">
-      <h2>Профессия не&nbsp;<span class="holl-nu" id="hollW">наугад</span>, а&nbsp;по&nbsp;методу <span class="holl-or">Холланда</span></h2>
+      <h2>Профессия не&nbsp;<span class="holl-nu" id="hollW">наугад</span>, а&nbsp;по&nbsp;методу <span class="holl-or">Холлан<span class="holl-d">да<button type="button" class="holl-q" aria-expanded="false" aria-controls="hollTip" aria-label="Что такое метод Холланда">?</button></span></span><span class="holl-tip" id="hollTip" role="tooltip"><b>Метод Холланда</b>&nbsp;— способ выбрать профессию по&nbsp;интересам. Психолог Джон Холланд выделил 6&nbsp;типов: делать руками, разбираться, творить, помогать людям, вести за&nbsp;собой, порядок и&nbsp;цифры. Тест показывает, какие ближе подростку, и&nbsp;подбирает специальности, где ему будет интересно учиться и&nbsp;работать.</span></h2>
       <svg class="holl-ink" id="hollInk" aria-hidden="true"></svg>
       <div class="holl-stage"><div class="hx" id="hx" role="img" aria-label="Шесть типов интересов по Холланду: делать руками, разбираться, творить, помогать людям, вести за собой, порядок и цифры. Ответы подростка наполняют ячейки, самый сильный тип подсказывает специальность колледжа."></div></div>
     </div>
@@ -742,8 +754,8 @@ p{margin:0}
             <div class="dw-res">
             <div class="dr-left">
               <div class="dr-head"><span class="dr-back">← Назад</span><div><small>Результат теста</small><b>Твой профтип</b></div></div>
-              <div class="dr-type"><span class="dr-ten" aria-hidden="true">10</span><div class="dr-cap"><span class="dr-ava"><img src="gleb-poster.webp" alt=""></span>ТВОЙ ПРОФТИП</div><p class="dr-name">ИЗОБРЕТАТЕЛЬ</p><p class="dr-desc">Любишь разбираться, как всё устроено, и делать руками</p><p class="dr-best">Лучше всего тебе подойдёт: <b>Графический дизайн</b></p></div>
-              <div class="dr-bars"><b class="dr-h">Что тебе ближе всего</b><div class="hi"><span>Делать руками <em>твой тип</em></span><i style="--w:100%"></i><u>100%</u></div><div class="hi"><span>Разбираться</span><i style="--w:75%"></i><u>75%</u></div><div class=""><span>Помогать людям</span><i style="--w:69%"></i><u>69%</u></div><div class=""><span>Вести за собой</span><i style="--w:63%"></i><u>63%</u></div><div class=""><span>Творить</span><i style="--w:38%"></i><u>38%</u></div><div class=""><span>Порядок и цифры</span><i style="--w:2%"></i><u>0%</u></div></div>
+              <div class="dr-type"><span class="dr-ten" aria-hidden="true">10</span><div class="dr-cap"><span class="dr-ava"><img src="gleb-poster.webp" alt=""></span>ТВОЙ ПРОФТИП</div><p class="dr-name">ТВОРЕЦ</p><p class="dr-desc">Любишь придумывать и делать всё своими руками</p><p class="dr-best">Лучше всего тебе подойдёт: <b>Графический дизайн</b></p></div>
+              <div class="dr-bars"><b class="dr-h">Что тебе ближе всего</b><div class="hi"><span>Творить <em>твой тип</em></span><i style="--w:100%"></i><u>100%</u></div><div class="hi"><span>Делать руками</span><i style="--w:75%"></i><u>75%</u></div><div class=""><span>Помогать людям</span><i style="--w:69%"></i><u>69%</u></div><div class=""><span>Вести за собой</span><i style="--w:63%"></i><u>63%</u></div><div class=""><span>Разбираться</span><i style="--w:38%"></i><u>38%</u></div><div class=""><span>Порядок и цифры</span><i style="--w:2%"></i><u>0%</u></div></div>
             </div>
             <div class="dr-right">
               <b class="dr-h2">Тебе подойдёт в колледже</b>
@@ -793,13 +805,13 @@ p{margin:0}
               </div>
               <div class="ph" data-k="3">
                 <div class="r-head"><span class="r-back">← Назад</span><div><small>Результат теста</small><b>Твой профтип</b></div></div>
-                <div class="r-prof"><span class="r-ava"><img src="gleb-poster.webp" alt=""></span><div class="r-card"><b>Изобретатель</b><p>Любишь разбираться, как всё устроено, и делать руками</p><p>Лучше всего тебе подойдёт: <b>Графический дизайн</b></p></div></div>
+                <div class="r-prof"><span class="r-ava"><img src="gleb-poster.webp" alt=""></span><div class="r-card"><b>Творец</b><p>Любишь придумывать и делать всё своими руками</p><p>Лучше всего тебе подойдёт: <b>Графический дизайн</b></p></div></div>
                 <div class="r-bars">
-                  <div class="hi"><span>Делать руками <em>твой тип</em></span><i style="--w:100%"></i><u>100%</u></div>
-                  <div class="hi"><span>Разбираться</span><i style="--w:75%"></i><u>75%</u></div>
+                  <div class="hi"><span>Творить <em>твой тип</em></span><i style="--w:100%"></i><u>100%</u></div>
+                  <div class="hi"><span>Делать руками</span><i style="--w:75%"></i><u>75%</u></div>
                   <div><span>Помогать людям</span><i style="--w:69%"></i><u>69%</u></div>
                   <div><span>Вести за собой</span><i style="--w:63%"></i><u>63%</u></div>
-                  <div><span>Творить</span><i style="--w:38%"></i><u>38%</u></div>
+                  <div><span>Разбираться</span><i style="--w:38%"></i><u>38%</u></div>
                   <div><span>Порядок и цифры</span><i style="--w:2%"></i><u>0%</u></div>
                 </div>
                 <p class="res-h">Тебе подойдёт в колледже</p>
@@ -826,7 +838,7 @@ p{margin:0}
       <div class="sh-left">
         <h2>Подросток делится результатом с&nbsp;друзьями</h2>
         <div class="chat" id="chat" aria-hidden="true">
-          <div class="msg me"><i style="background:var(--fox)">Я</i><p><small>Ты</small>Я&nbsp;<em>Изобретатель</em>, мне подходит графический дизайн. А&nbsp;ты кто?</p></div>
+          <div class="msg me"><i style="background:var(--fox)">Я</i><p><small>Ты</small>Я&nbsp;<em>Творец</em>, мне подходит графический дизайн. А&nbsp;ты кто?</p></div>
           <div class="msg"><i style="background:#5B7BB5">М</i><p><small>Миша</small>Кинь тест, тоже пройду</p></div>
           <div class="msg"><i style="background:#8A6FB0">А</i><p><small>Аня</small>У&nbsp;меня «Помогать людям» 92%. Пойду на&nbsp;фельдшера</p></div>
           <div class="msg"><i style="background:#3F9E7A">Д</i><p><small>Даня</small>А&nbsp;там правда только 2&nbsp;минуты?</p></div>
@@ -839,10 +851,10 @@ p{margin:0}
           <img class="sc-laurel" src="previews/laurel.webp" alt="" aria-hidden="true">
           <div class="sc-top"><img src="previews/logo-small.webp" alt=""><b>Профориентация</b><span>СИЭУиП · 2026</span></div>
           <small class="cap">Мой профтип</small>
-          <p class="sc-type">ИЗОБРЕТАТЕЛЬ</p>
-          <p class="sc-desc">Любишь разбираться, как всё устроено, и делать руками</p>
+          <p class="sc-type">ТВОРЕЦ</p>
+          <p class="sc-desc">Любишь придумывать и делать всё своими руками</p>
           <small class="cap">Что мне ближе всего</small>
-          <div class="sc-bars"><div class="hi"><span>Делать руками</span><i style="--w:100%"></i><u>100%</u></div><div class="hi"><span>Разбираться</span><i style="--w:75%"></i><u>75%</u></div><div class=""><span>Помогать людям</span><i style="--w:69%"></i><u>69%</u></div><div class=""><span>Вести за собой</span><i style="--w:63%"></i><u>63%</u></div><div class=""><span>Творить</span><i style="--w:38%"></i><u>38%</u></div><div class=""><span>Порядок и цифры</span><i style="--w:2%"></i><u>0%</u></div></div>
+          <div class="sc-bars"><div class="hi"><span>Творить</span><i style="--w:100%"></i><u>100%</u></div><div class="hi"><span>Делать руками</span><i style="--w:75%"></i><u>75%</u></div><div class=""><span>Помогать людям</span><i style="--w:69%"></i><u>69%</u></div><div class=""><span>Вести за собой</span><i style="--w:63%"></i><u>63%</u></div><div class=""><span>Разбираться</span><i style="--w:38%"></i><u>38%</u></div><div class=""><span>Порядок и цифры</span><i style="--w:2%"></i><u>0%</u></div></div>
           <div class="sc-fit">
             <small class="cap">Мне подойдёт</small>
             <div class="sc-main"><strong>92%</strong><span>Графический дизайнер</span></div>
@@ -1077,11 +1089,11 @@ p{margin:0}
   var traits=["Делать руками","Разбираться","Помогать людям","Вести за собой","Творить","Порядок и цифры"],
       Z={"Делать руками":0,"Разбираться":0,"Помогать людям":0,"Вести за собой":0,"Творить":0,"Порядок и цифры":0},
       /* after the cards */
-      S1={"Делать руками":35,"Разбираться":30,"Помогать людям":69,"Вести за собой":63,"Творить":22,"Порядок и цифры":0},
+      S1={"Делать руками":30,"Разбираться":15,"Помогать людям":69,"Вести за собой":63,"Творить":30,"Порядок и цифры":0},
       /* each favourite subject feeds one trait */
-      SUBJ=[["Разбираться",25],["Творить",8],["Делать руками",15]],
+      SUBJ=[["Разбираться",8],["Творить",20],["Делать руками",15]],
       /* each highlighted phrase flies into its trait; the sum lands exactly on the final result */
-      FLY=[{w:0,to:"Творить",add:{"Творить":8}},{w:2,to:"Делать руками",add:{"Делать руками":20}},{w:4,to:"Делать руками",add:{"Делать руками":30,"Разбираться":20}}],
+      FLY=[{w:0,to:"Творить",add:{"Творить":25}},{w:2,to:"Творить",add:{"Творить":25}},{w:4,to:"Делать руками",add:{"Делать руками":30,"Разбираться":15}}],
       ROW=46,rank=$("#rank"),rows={};
   traits.forEach(function(t,i){
     var r=document.createElement("div");r.className="rk";
@@ -1218,7 +1230,7 @@ p{margin:0}
       var c=CARDS[Math.min(CARDS.length-1,done-1)];if(c&&c.like&&q<.97)hits[c.tr]=1;
     }else if(i===1){deck(1);vals=subjects(q)}
     else if(i===2){subjects(1);var r=voice(q,live);vals=r.v;hits=r.hits}
-    else{vals=addV(afterSubj(),{"Делать руками":50,"Разбираться":20,"Творить":8},1);top=q>.04}
+    else{vals=addV(afterSubj(),{"Творить":50,"Делать руками":30,"Разбираться":15},1);top=q>.04}
     setRank(vals,top,hits);
   }
   if(hasG)ScrollTrigger.create({trigger:story,start:"top top",end:"bottom bottom",onUpdate:function(s){setP(s.progress,s.isActive)},onRefresh:function(s){setP(s.progress,s.isActive)}});
@@ -1328,13 +1340,25 @@ p{margin:0}
   (function(){var b=$("#tkBig");if(!b)return;if(!hasG){b.style.setProperty("--gx",0);return}
     ScrollTrigger.create({trigger:"#tk",start:"top 85%",end:"bottom 35%",onUpdate:function(s){b.style.setProperty("--gx",(100-s.progress*100).toFixed(2))}});})();
 
+  /* method: the «i» opens the explanation on tap/click, closes on a tap elsewhere or Esc */
+  (function(){
+    var b=$(".holl-q"),h=b&&b.closest("h2");if(!b)return;
+    var tip=$("#hollTip");
+    /* the card sits right under the «?», centred on it but kept 16px inside the screen */
+    function place(){var hr=h.getBoundingClientRect(),qr=b.getBoundingClientRect(),w=tip.offsetWidth,x=qr.left+qr.width/2-w/2;x=Math.max(16,Math.min(innerWidth-16-w,x));tip.style.left=(x-hr.left).toFixed(1)+"px";tip.style.top=(qr.bottom-hr.top+12).toFixed(1)+"px"}
+    function set(on){if(on)place();h.classList.toggle("tip-on",on);b.setAttribute("aria-expanded",on?"true":"false")}
+    b.addEventListener("pointerenter",place);b.addEventListener("focus",place);addEventListener("resize",function(){if(h.classList.contains("tip-on"))place()});
+    b.addEventListener("click",function(e){e.stopPropagation();set(!h.classList.contains("tip-on"))});
+    document.addEventListener("click",function(e){if(!e.target.closest(".holl-tip"))set(false)});
+    document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)});
+  })();
   /* method: the teen's liked cards fly into Holland's six cells, each cell fills up, the strongest type wins and the centre shows the specialty; the hand-drawn loop around «Холланда» jitters while the page scrolls */
   (function(){
     var sec=$("#method"),hx=$("#hx"),ink=$("#hollInk"),word=$("#hollW");if(!sec||!hx)return;
     var pin=$(".holl-pin",sec),stage=$(".holl-stage",sec),h2=$("h2",sec);
-    var T=[["Делать руками",1,"hammer_and_wrench"],["Разбираться",.75,"test_tube"],["Творить",.38,"artist_palette"],["Помогать людям",.69,"stethoscope"],["Вести за собой",.63,"briefcase"],["Порядок и цифры",0,"chart_increasing"]];
+    var T=[["Творить",1,"artist_palette"],["Делать руками",.75,"hammer_and_wrench"],["Разбираться",.38,"test_tube"],["Помогать людям",.69,"stethoscope"],["Вести за собой",.63,"briefcase"],["Порядок и цифры",0,"chart_increasing"]];
     /* card, cell, start of flight, start x, start y (stage units 640×600) */
-    var C=[["r1",0,.12,-380,560],["i4",1,.2,1020,420],["s2",3,.28,180,900],["r3",0,.36,-420,80],["a2",2,.44,1060,700],["e1",4,.52,-400,380],["i3",1,.6,1000,-40],["s1",3,.68,520,920]];
+    var C=[["a2",0,.12,-380,560],["r1",1,.2,1020,420],["s2",3,.28,180,900],["a4",0,.36,-420,80],["r3",1,.44,1060,700],["e1",4,.52,-400,380],["i3",2,.6,1000,-40],["s1",3,.68,520,920]];
     var D=192,X=320,Y=300,DUR=.12;
     function pt(i){var a=(-90+i*60)*Math.PI/180;return[X+Math.cos(a)*D,Y+Math.sin(a)*D]}
     function cl(x,a,b){return Math.max(0,Math.min(1,(x-a)/(b-a)))}
