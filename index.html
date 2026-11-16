@@ -558,12 +558,13 @@ p{margin:0}
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font-size:clamp(15px,1.6vw,19px);font-weight:500}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";color:var(--muted);flex:none;transition:transform .25s}
-.faq details[open] summary::after{transform:rotate(45deg)}
+/* «+» drawn with two bars: it spins a full 3/8 turn into «×» the moment the row is clicked, both ways */
+.faq summary::after{content:"";width:22px;height:22px;flex:none;align-self:center;color:var(--muted);background:linear-gradient(currentColor,currentColor) center/16px 2.5px no-repeat,linear-gradient(currentColor,currentColor) center/2.5px 16px no-repeat;transition:transform .55s cubic-bezier(.3,1.4,.5,1),color .25s}
+.faq details.is-open summary::after{transform:rotate(135deg);color:var(--fox)}
 .faq details .ans{overflow:hidden}
 .faq details p{padding:0 0 22px;color:var(--muted);max-width:880px;font-size:15px}
 .faq summary{transition:color .2s}.faq summary:hover{color:var(--fox)}
-.faq summary::after{font-size:22px;line-height:1;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.faq summary:hover::after{color:var(--fox)}
 
 /* final block: CTA, then the header logo unfolds into the big wordmark */
 .fin{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding-top:110px}
@@ -573,6 +574,8 @@ p{margin:0}
 .fin-top .row span{color:var(--muted);font-size:13px}
 .wordmark{font-weight:700;font-size:min(22vw,300px);letter-spacing:-.05em;line-height:1;margin:70px 0 0;white-space:nowrap;text-align:center;padding-bottom:.04em}
 #logoTxt i,#wmTxt i,.flyer{font-style:normal;display:inline-block;line-height:1}
+/* the full stop in «Среда.» is the brand orange, not the ink of the word */
+#logoTxt i.dot,#wmTxt i.dot,.flyer.dot{color:var(--fox);-webkit-text-fill-color:var(--fox)}
 .flyer{position:fixed;left:0;top:0;z-index:70;font-weight:700;letter-spacing:0;white-space:nowrap;transform-origin:0 0;pointer-events:none;visibility:hidden;will-change:transform;color:var(--ink)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-block:22px 26px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);width:100%}
 @media (max-width:760px){.fin{padding-top:80px}.wordmark{margin-top:50px}}
@@ -584,7 +587,7 @@ p{margin:0}
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#top" id="logo"><span id="logoTxt"><i>С</i><i>р</i><i>е</i><i>д</i><i>а</i></span></a>
+    <a class="logo" href="#top" id="logo"><span id="logoTxt"><i>С</i><i>р</i><i>е</i><i>д</i><i>а</i><i class="dot">.</i></span></a>
     <nav class="nav" aria-label="Разделы">
       <a class="link" href="#how">Как работает</a>
       <a class="link" href="#parents">Родителям</a>
@@ -831,7 +834,7 @@ p{margin:0}
         <span>Денис Сакирбаев, @dankoniaa</span>
       </div>
     </div>
-    <p class="wordmark" id="wordmark" aria-label="Среда"><span id="wmTxt"><i>С</i><i>р</i><i>е</i><i>д</i><i>а</i></span></p>
+    <p class="wordmark" id="wordmark" aria-label="Среда"><span id="wmTxt"><i>С</i><i>р</i><i>е</i><i>д</i><i>а</i><i class="dot">.</i></span></p>
     <footer class="foot wrap"><span>ИИ-платформа для колледжей</span><span>© 2026</span></footer>
   </section>
 </main>
@@ -1172,12 +1175,15 @@ p{margin:0}
   (function(){
     var sec=$("#parents"),plan=$("#plan"),lis=$$("li",plan),fill=$("#planFill"),pn=$("#planN"),last=-2;
     if(!hasG||REDUCE){plan.classList.add("static");pn.textContent="5";sec.style.height="auto";var pin=$(".plan-pin",sec);pin.style.position="static";pin.style.height="auto";return}
-    function fillTo(i){
-      if(i<0){fill.style.height="0";return}
-      var a=lis[0],b=lis[i];
-      /* measure after the grid rows settle */
-      setTimeout(function(){fill.style.height=Math.max(0,b.offsetTop-a.offsetTop)+"px"},620);
+    /* the line follows the rows frame by frame while they open or fold, so it never overshoots
+       (the old delayed measurement left a stale, too long line when scrolling back up) */
+    var raf=0,until=0;fill.style.transition="none";
+    function track(){
+      var i=last,h=i<0?0:Math.max(0,lis[i].offsetTop-lis[0].offsetTop);
+      fill.style.height=h+"px";
+      raf=performance.now()<until?requestAnimationFrame(track):0;
     }
+    function fillTo(){until=performance.now()+900;if(!raf)raf=requestAnimationFrame(track)}
     function set(p){
       var n=lis.length,i=Math.min(n-1,Math.floor((p-.06)/.82*n));if(p<.06)i=-1;
       plan.classList.toggle("done",p>.9);
@@ -1477,8 +1483,10 @@ p{margin:0}
     if(ANIM)gsap.from(ds,{y:30,opacity:0,duration:.8,stagger:.08,ease:"expo.out",scrollTrigger:{trigger:".faq",start:"top 85%"}});
     ds.forEach(function(d){
       var sum=$("summary",d),ans=$(".ans",d),busy=false;
+      d.classList.toggle("is-open",d.open);
       sum.addEventListener("click",function(e){
         e.preventDefault();if(busy)return;
+        d.classList.toggle("is-open",!d.open);
         if(REDUCE||!ans.animate){d.open=!d.open;return}
         busy=true;
         if(d.open){
@@ -1498,7 +1506,7 @@ p{margin:0}
     var wm=$("#wordmark"),ws=$$("#wmTxt i"),ls=$$("#logoTxt i");if(!wm||!ls.length)return;
     if(!hasG||REDUCE)return;
     var N=ws.length,fl=[];
-    ws.forEach(function(w){var f=document.createElement("span");f.className="flyer";f.textContent=w.textContent;f.setAttribute("aria-hidden","true");document.body.appendChild(f);fl.push(f)});
+    ws.forEach(function(w){var f=document.createElement("span");f.className=w.classList.contains("dot")?"flyer dot":"flyer";f.textContent=w.textContent;f.setAttribute("aria-hidden","true");document.body.appendChild(f);fl.push(f)});
     function cl(x){return Math.max(0,Math.min(1,x))}
     function ez(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
     var lastP=-1;
