@@ -12,6 +12,8 @@
   --wrap:1200px; color-scheme:light; --bg:#F6E7DC; --app:"Wix Madefor Display",ui-sans-serif,system-ui,sans-serif;
 }
 *{box-sizing:border-box}
+/* elements flying in from the side (chat replies, tilted cards) must never make the page scroll sideways on phones */
+html{overflow-x:clip}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;font-weight:400;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
 a{color:inherit}
@@ -106,7 +108,8 @@ p{margin:0}
 .qr i{border-radius:1px}.qr .q1{background:#141414}
 .reacts{position:absolute;inset:0;pointer-events:none}
 .rx{position:absolute;bottom:12%;font-size:28px;will-change:transform,opacity}
-@media (max-width:860px){.share-grid{grid-template-columns:1fr;gap:20px}}
+@media (max-width:860px){.share-grid{gap:36px}}
+@media (max-width:700px){.share-grid{grid-template-columns:1fr;gap:20px}}
 /* parents: a wall calendar whose pages flip down one by one */
 .plan-sec{position:relative;height:360vh;margin-top:110px}
 .plan-pin{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center}
@@ -139,7 +142,8 @@ p{margin:0}
 .plan .cal.pdf:hover{background:var(--ink);color:var(--white)}
 .plan.done .cal{opacity:1;transform:none;max-height:60px;padding-block:12px;margin-top:4px}
 .plan.static li{grid-template-rows:1fr}.plan.static .li-in{transform:none;opacity:1;padding:8px 0}.plan.static li p{grid-template-rows:1fr}.plan.static li p span{opacity:1}.plan.static .cal{opacity:1;transform:none;max-height:60px;padding-block:12px}
-@media (max-width:860px){.plan-sec{height:320vh;margin-top:80px}.parents{grid-template-columns:1fr;gap:34px}.plan{padding:30px 22px 22px}}
+@media (max-width:860px){.plan-sec{height:320vh;margin-top:80px}.parents{gap:32px}.plan{padding:30px 22px 22px}}
+@media (max-width:700px){.parents{grid-template-columns:1fr;gap:34px}}
 /* live */
 .live{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:center}
 @media (max-width:900px){.live{grid-template-columns:minmax(0,1fr) auto}}
@@ -400,7 +404,7 @@ p{margin:0}
 .pilot-pin::after{content:"";position:absolute;z-index:-2;left:24px;right:-30px;top:14px;bottom:-26px;border-radius:24px;background:rgba(27,26,24,.22);filter:blur(14px);transform:skewX(-28deg);transform-origin:0 0;pointer-events:none}
 .pilot-pin.on{opacity:1;transform:none;pointer-events:auto}
 .pilot-pin img{width:34px;height:34px;object-fit:contain;flex:none}.pilot-pin small{display:block;font-size:10px;color:var(--fox);font-weight:600;letter-spacing:.02em}
-@media (max-width:760px){.pilot{gap:10px}.pilot em{font-size:9.5px}.pilot span{font-size:11.5px}.pilot-pin{padding:5px 12px 5px 5px;border-radius:999px}.pilot-pin span{font-size:0;line-height:0}.pilot-pin small{font-size:11px;line-height:1.2;margin:0}.pilot-pin img{width:26px;height:26px}}
+@media (max-width:760px){.pilot{gap:10px}.pilot em{font-size:9.5px}.pilot span{font-size:11.5px}.pilot-pin{padding:5px 12px 5px 5px;border-radius:999px}}
 /* share: friends answer in a chat next to the card */
 .sh-left{display:flex;flex-direction:column;gap:34px;align-self:start;padding-top:40px}
 .chat{display:flex;flex-direction:column;gap:10px;max-width:440px;font-family:var(--app)}
@@ -584,6 +588,39 @@ p{margin:0}
 .wm-wrap{width:100%}
 @media (max-width:760px){.fin{padding-top:80px}.wordmark{margin-top:50px}}
 
+/* ---------- phones & tablets: nothing sits on top of anything ---------- */
+@media (max-width:1180px){
+  /* phones and tablets (incl. landscape iPad): pilot label shrinks to a round logo badge in the corner */
+  .pilot-pin{max-width:none;padding:6px;border-radius:50%;gap:0}
+  .pilot-pin span{display:none}
+  .pilot-pin img{width:32px;height:32px}
+  .pilot-pin::after{left:10px;right:-10px;top:10px;bottom:-14px}
+}
+@media (min-width:701px) and (max-width:900px){
+  /* tablet demo: phone on the left, caption on the right */
+  .story-grid{grid-template-columns:auto minmax(0,1fr);gap:44px;justify-items:start;text-align:left}
+  .phone{width:min(300px,40vw);max-height:76vh}
+  .cap{align-items:flex-start;gap:16px}.cap p{font-size:22px}
+  /* share: the tilted story card keeps a gutter from the screen edge */
+  .share-grid{grid-template-columns:minmax(0,1fr) minmax(0,310px)}
+  .scard{width:min(300px,100%)}
+}
+@media (max-width:760px){
+  /* first screen: icons live in a band above and below the text, never over it */
+  .hero{padding-top:104px;padding-bottom:104px}
+  .obw:nth-child(1){left:5%!important;top:22px!important}
+  .obw:nth-child(3){left:45%!important;top:10px!important}
+  .obw:nth-child(5){left:82%!important;top:26px!important}
+  .obw:nth-child(7){left:4%!important;top:auto!important;bottom:34px}
+  .obw:nth-child(9){left:24%!important;top:auto!important;bottom:16px}
+  .obw:nth-child(11){left:80%!important;top:auto!important;bottom:28px}
+}
+@media (max-width:700px){
+  /* plan on phones: a free column on the right of each month for its sticker */
+  .li-in>div{padding-right:44px}
+  /* step progress stays clear of the round pilot badge in the corner */
+  .cap .track{width:min(220px,100%)}
+}
 @media (prefers-reduced-motion:reduce){
   .ph,.dcard,.spec .meter i{transition:none}
 }
@@ -1388,8 +1425,9 @@ p{margin:0}
 
   /* ---------- pilot label: visible while the demo blocks (all from the pilot) are on screen ---------- */
   (function(){
-    var pin=$("#pilotPin"),a=$("#how"),b=$("#parents");if(!pin||!a||!b)return;
-    function upd(){var t=a.getBoundingClientRect().top,e=b.getBoundingClientRect().bottom;pin.classList.toggle("on",t<innerHeight*.35&&e>innerHeight*.6)}
+    var pin=$("#pilotPin"),a=$("#how"),b=$("#parents"),b2=$("#share"),NAR=matchMedia("(max-width:1180px)");if(!pin||!a||!b)return;
+    /* on phones and tablets the badge only rides along the demo, so it never lands on the video cards or the plan */
+    function upd(){var t=a.getBoundingClientRect().top,e=(NAR.matches&&b2?b2:b).getBoundingClientRect().bottom;pin.classList.toggle("on",t<innerHeight*.35&&e>innerHeight*.6)}
     addEventListener("scroll",upd,{passive:true});if(lenis)lenis.on("scroll",upd);upd();
   })();
 
@@ -1404,7 +1442,7 @@ p{margin:0}
   /* ---------- plan: stickers float around the block and land next to their month as it opens ---------- */
   (function(){
     var sec=$("#parents"),box=$("#stks"),ss=$$("#stks .stk"),lis=$$("#planList li");if(!sec||!ss.length)return;
-    var home=[[.07,.2,-12],[.38,.1,10],[.06,.78,8],[.44,.86,-8],[.93,.12,14]],cur=ss.map(function(){return null}),p=0,on=false;
+    var NARROW=matchMedia("(max-width:700px)"),home=[[.07,.2,-12],[.38,.1,10],[.06,.78,8],[.44,.86,-8],[.93,.12,14]],cur=ss.map(function(){return null}),p=0,on=false;
     if(!hasG||REDUCE){box.style.display="none";return}
     ScrollTrigger.create({trigger:sec,start:"top bottom",end:"bottom bottom",onUpdate:function(s){p=s.progress},onRefresh:function(s){p=s.progress},onToggle:function(s){on=s.isActive;if(on)loop()}});
     var pinStart=function(){var r=sec.getBoundingClientRect();return cl(-r.top/Math.max(1,sec.offsetHeight-innerHeight))};
@@ -1417,7 +1455,7 @@ p{margin:0}
         var li=lis[k],h=home[k],u=ez(cl((pp-(.06+k*.164)-.02)/.12));
         var x0=h[0]*W+Math.sin(t*.7+k)*8,y0=h[1]*H+Math.cos(t*.6+k*1.7)*8-(1-pp)*40,size=1,rot=h[2]+Math.sin(t*.8+k)*4;
         var tx=x0,ty=y0;
-        if(li){var sg=li.querySelector("strong"),rg=document.createRange();rg.selectNodeContents(sg);var r=rg.getBoundingClientRect();if(r.width){tx=r.right-bx.left+10;ty=r.top-bx.top+r.height/2-29}}
+        if(li){var sg=li.querySelector("strong"),rg=document.createRange();rg.selectNodeContents(sg);var r=rg.getBoundingClientRect();if(r.width){tx=NARROW.matches?li.getBoundingClientRect().right-bx.left-53:r.right-bx.left+10;ty=(NARROW.matches?sg.getBoundingClientRect().top+14:r.top+r.height/2)-bx.top-29}}
         var x=x0+(tx-x0)*u,y=y0+(ty-y0)*u-Math.sin(u*Math.PI)*60,sc=1-.45*u;
         var c=cur[k]||{x:x,y:y};c.x+=(x-c.x)*.25;c.y+=(y-c.y)*.25;cur[k]=c;
         st.style.transform="translate("+c.x.toFixed(1)+"px,"+c.y.toFixed(1)+"px) rotate("+(rot*(1-u)).toFixed(1)+"deg) scale("+sc.toFixed(3)+")";
