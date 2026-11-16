@@ -575,7 +575,8 @@ p{margin:0}
 .wordmark{font-weight:700;font-size:min(22vw,300px);letter-spacing:-.05em;line-height:1;margin:70px 0 0;white-space:nowrap;text-align:center;padding-bottom:.04em}
 #logoTxt i,#wmTxt i,.flyer{font-style:normal;display:inline-block;line-height:1}
 /* the full stop in «Среда.» is the brand orange, not the ink of the word */
-#logoTxt i.dot,#wmTxt i.dot,.flyer.dot{color:var(--fox);-webkit-text-fill-color:var(--fox)}
+#logoTxt i.dot,#wmTxt i.dot,.flyer.dot{width:.2em;height:.2em;margin-left:.07em;background:var(--fox);vertical-align:baseline}
+.flyer.dot{margin-left:0}
 .flyer{position:fixed;left:0;top:0;z-index:70;font-weight:700;letter-spacing:0;white-space:nowrap;transform-origin:0 0;pointer-events:none;visibility:hidden;will-change:transform;color:var(--ink)}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-block:22px 26px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);width:100%}
 @media (max-width:760px){.fin{padding-top:80px}.wordmark{margin-top:50px}}
@@ -587,7 +588,7 @@ p{margin:0}
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#top" id="logo"><span id="logoTxt"><i>С</i><i>р</i><i>е</i><i>д</i><i>а</i><i class="dot">.</i></span></a>
+    <a class="logo" href="#top" id="logo"><span id="logoTxt"><i>С</i><i>р</i><i>е</i><i>д</i><i>а</i><i class="dot" aria-hidden="true"></i></span></a>
     <nav class="nav" aria-label="Разделы">
       <a class="link" href="#how">Как работает</a>
       <a class="link" href="#parents">Родителям</a>
@@ -834,7 +835,7 @@ p{margin:0}
         <span>Денис Сакирбаев, @dankoniaa</span>
       </div>
     </div>
-    <p class="wordmark" id="wordmark" aria-label="Среда"><span id="wmTxt"><i>С</i><i>р</i><i>е</i><i>д</i><i>а</i><i class="dot">.</i></span></p>
+    <p class="wordmark" id="wordmark" aria-label="Среда"><span id="wmTxt"><i>С</i><i>р</i><i>е</i><i>д</i><i>а</i><i class="dot" aria-hidden="true"></i></span></p>
     <footer class="foot wrap"><span>ИИ-платформа для колледжей</span><span>© 2026</span></footer>
   </section>
 </main>
