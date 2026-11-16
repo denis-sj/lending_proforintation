@@ -578,7 +578,10 @@ p{margin:0}
 #logoTxt i.dot,#wmTxt i.dot,.flyer.dot{width:.2em;height:.2em;margin-left:.07em;background:var(--fox);vertical-align:baseline}
 .flyer.dot{margin-left:0}
 .flyer{position:fixed;left:0;top:0;z-index:70;font-weight:700;letter-spacing:0;white-space:nowrap;transform-origin:0 0;pointer-events:none;visibility:hidden;will-change:transform;color:var(--ink)}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-block:22px 26px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);width:100%}
+/* the footer line and captions sit inside the same content box as «Среда.», so their edges line up with the letters */
+.foot{padding-block:0 26px;width:100%}
+.foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.wm-wrap{width:100%}
 @media (max-width:760px){.fin{padding-top:80px}.wordmark{margin-top:50px}}
 
 @media (prefers-reduced-motion:reduce){
@@ -835,8 +838,8 @@ p{margin:0}
         <span>Денис Сакирбаев, @dankoniaa</span>
       </div>
     </div>
-    <p class="wordmark" id="wordmark" aria-label="Среда"><span id="wmTxt"><i>С</i><i>р</i><i>е</i><i>д</i><i>а</i><i class="dot" aria-hidden="true"></i></span></p>
-    <footer class="foot wrap"><span>ИИ-платформа для колледжей</span><span>© 2026</span></footer>
+    <div class="wrap wm-wrap"><p class="wordmark" id="wordmark" aria-label="Среда"><span id="wmTxt"><i>С</i><i>р</i><i>е</i><i>д</i><i>а</i><i class="dot" aria-hidden="true"></i></span></p></div>
+    <footer class="foot wrap"><div class="foot-in"><span>ИИ-платформа для колледжей</span><span>© 2026</span></div></footer>
   </section>
 </main>
 
@@ -1499,6 +1502,27 @@ p{margin:0}
         }
       });
     });
+  })();
+
+  /* ---------- footer: «Среда.» is sized so its ink runs exactly from the footer line's left end to its right end
+     (left edge = the visible stroke of «С», not its side bearing; right edge = the orange square) ---------- */
+  (function(){
+    var wm=$("#wordmark"),t=$("#wmTxt");if(!wm||!t)return;
+    var ctx=document.createElement("canvas").getContext("2d"),tm=0;
+    function fit(){
+      wm.style.fontSize="";wm.style.textAlign="";t.style.marginLeft="";
+      var cs=getComputedStyle(wm),F=parseFloat(cs.fontSize),box=wm.parentNode,bs=getComputedStyle(box),
+          W=box.clientWidth-parseFloat(bs.paddingLeft)-parseFloat(bs.paddingRight);
+      ctx.font=cs.fontWeight+" "+F+"px "+cs.fontFamily;
+      var lsb=-ctx.measureText("С").actualBoundingBoxLeft,ink=t.getBoundingClientRect().width-lsb;
+      if(!(W>0&&ink>0))return;
+      var k=W/ink;
+      wm.style.fontSize=(F*k).toFixed(2)+"px";wm.style.textAlign="left";t.style.marginLeft=(-lsb*k).toFixed(2)+"px";
+    }
+    function refit(){fit();if(window.ScrollTrigger)ScrollTrigger.refresh()}
+    fit();
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refit);
+    addEventListener("resize",function(){clearTimeout(tm);tm=setTimeout(refit,150)});
   })();
 
   /* ---------- footer: the header logo unfolds like an accordion into the big wordmark ----------
