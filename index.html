@@ -427,6 +427,8 @@ p{margin:0}
 .glint{background-image:linear-gradient(105deg,var(--gc,#fff) 0 42%,#F2D46A 47%,#FFF6D6 50%,#F2D46A 53%,var(--gc,#fff) 58% 100%);background-size:320% 100%;background-position:calc(var(--gx,100) * 1%) 0;-webkit-background-clip:text;background-clip:text;color:transparent!important}
 #wmTxt{--gc:var(--ink);background-image:linear-gradient(105deg,var(--ink) 0 42%,#EC5B1C 46.5%,#F2D46A 50%,#EC5B1C 53.5%,var(--ink) 58% 100%);background-size:320% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
 #wmTxt i{color:transparent}
+/* Safari paints background-clip:text only through plain inline text: inline-block letters made the big «Среда» invisible */
+#wmTxt i:not(.dot){display:inline}
 #wordmark.shine #wmTxt{animation:wmshine 4.2s cubic-bezier(.45,0,.2,1) infinite}
 @keyframes wmshine{0%{background-position:100% 0}55%,100%{background-position:0 0}}
 
@@ -674,6 +676,14 @@ p{margin:0}
 .hx-badge.on{opacity:1;transform:translate(-50%,0) rotate(-6deg) scale(1)}
 .hx-fly{position:absolute;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:4;opacity:0;will-change:transform}
 .hx-fly img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 12px 14px rgba(27,26,24,.22))}
+/* what each Holland type means: the same dark card as the «?» next to «Холланда», shown on hover / tap */
+.hx-cell:not(.hx-mid){cursor:help}
+.hx-cell:not(.hx-mid):focus-visible{outline:none}
+.hx-cell:not(.hx-mid):focus-visible .hx-lab{outline:3px solid var(--fox);outline-offset:2px}
+.hx-tip{position:fixed;left:0;top:0;z-index:60;width:min(320px,calc(100vw - 32px));padding:15px 17px;border-radius:16px;background:var(--ink);color:rgba(255,255,255,.88);font-size:15px;font-weight:300;line-height:1.5;text-align:left;box-shadow:0 18px 40px rgba(27,26,24,.25);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s;pointer-events:none}
+.hx-tip.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .2s ease}
+.hx-tip b{display:block;margin-bottom:4px;font-weight:600;color:var(--white)}
+.hx-tip span{display:block;margin-top:9px;color:#F0D56E}
 .holl.static{height:auto}
 .holl.static .holl-pin{position:static;height:auto;padding-block:120px 20px}
 .holl.static .holl-stage{flex:none;height:min(620px,140vw)}
@@ -1375,7 +1385,36 @@ p{margin:0}
     mid.innerHTML='<div class="hx-in"><div class="hx-hex"><span class="hx-q"><b><i>?</i></b></span><div class="hx-c hx-ans"><div class="hx-bob"><img src="icons/laptop.webp" alt=""></div><span class="hx-lab hx-two">Графический<br>дизайнер</span></div></div></div>';
     hx.appendChild(mid);
     var badge=document.createElement("span");badge.className="hx-badge";badge.textContent="твой тип";hx.appendChild(badge);
-    var flies=C.map(function(c){var e=document.createElement("div");e.className="hx-fly";e.innerHTML='<img src="cards/'+c[0]+'.webp" alt="">';hx.appendChild(e);return e});
+    /* each liked card flies in as the new 3D icon of the cell it lands in */
+    var flies=C.map(function(c){var e=document.createElement("div");e.className="hx-fly";e.innerHTML='<img src="icons/'+T[c[1]][2]+'.webp" alt="">';hx.appendChild(e);return e});
+
+    /* hover (tap on phones) a cell: what the type means and which college specialties belong to it */
+    var INFO=[
+      ["Художественный тип","Придумывать, рисовать, создавать красивое и необычное.","Графический дизайнер, визажист, фотограф"],
+      ["Реалистический тип","Работать с техникой, инструментами и материалами, видеть результат своих рук.","Наладчик ПК, электромонтёр, автомеханик"],
+      ["Исследовательский тип","Анализировать, искать причину, разбираться, как всё устроено.","Системный администратор, программист, лаборант"],
+      ["Социальный тип","Учить, лечить, поддерживать, работать с людьми.","Фельдшер, медсестра, воспитатель, соцработник"],
+      ["Предпринимательский тип","Убеждать, договариваться, брать ответственность за команду.","Менеджер по продажам, сотрудник полиции, администратор"],
+      ["Конвенциональный тип","Документы, таблицы, точность и порядок.","Бухгалтер, фармацевт, секретарь суда"]
+    ];
+    var tipEl=document.createElement("div"),tipFor=null;tipEl.className="hx-tip";tipEl.id="hxTip";tipEl.setAttribute("role","tooltip");document.body.appendChild(tipEl);
+    function tipShow(i){
+      var c=cells[i].el,inf=INFO[i];if(parseFloat(c.style.opacity||"1")<.5)return;
+      tipEl.innerHTML="";var b=document.createElement("b");b.textContent=T[i][0]+" · "+inf[0];tipEl.appendChild(b);
+      tipEl.appendChild(document.createTextNode(inf[1]));var s=document.createElement("span");s.textContent=inf[2];tipEl.appendChild(s);
+      var r=c.getBoundingClientRect(),w=tipEl.offsetWidth,h=tipEl.offsetHeight,x=Math.max(16,Math.min(innerWidth-16-w,r.left+r.width/2-w/2)),y=r.top-h-10;
+      if(y<12)y=r.bottom+10;
+      tipEl.style.left=x.toFixed(1)+"px";tipEl.style.top=y.toFixed(1)+"px";tipEl.classList.add("on");tipFor=i;
+    }
+    function tipHide(){tipEl.classList.remove("on");tipFor=null}
+    cells.forEach(function(c,i){
+      var el=c.el;el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-describedby","hxTip");el.setAttribute("aria-label",T[i][0]+": "+INFO[i][0]);
+      if(matchMedia("(hover:hover)").matches){el.addEventListener("pointerenter",function(){tipShow(i)});el.addEventListener("pointerleave",tipHide)}
+      el.addEventListener("focus",function(){tipShow(i)});el.addEventListener("blur",tipHide);
+      el.addEventListener("click",function(e){e.stopPropagation();if(tipFor===i)tipHide();else tipShow(i)});
+    });
+    document.addEventListener("click",tipHide);addEventListener("scroll",tipHide,{passive:true});addEventListener("resize",tipHide);
+    document.addEventListener("keydown",function(e){if(e.key==="Escape")tipHide()});
 
     function fit(){var w=stage.clientWidth-20,h=stage.clientHeight-10;hx.style.setProperty("--k",Math.max(.3,Math.min(1,w/590,h/600)).toFixed(3))}
     function lvl(c,v){c.fill.style.height=(v*100).toFixed(1)+"%";c.u.textContent=Math.round(v*100)+"%"}
@@ -1808,10 +1847,11 @@ p{margin:0}
         var u=ez(cl((p-k*.07)/.62)),L=ls[k],W=ws[k];
         if(u<=0){f.style.visibility="hidden";L.style.visibility="";W.style.visibility="hidden";return}
         if(u>=1){f.style.visibility="hidden";L.style.visibility="hidden";W.style.visibility="";return}
-        var a=L.getBoundingClientRect(),b=W.getBoundingClientRect(),s0=a.height/b.height,
+        /* wordmark letters are plain inline (see #wmTxt i), so their box is the font's content area: centre a 1em box in it to match the inline-block flyer */
+        var a=L.getBoundingClientRect(),b=W.getBoundingClientRect(),bh=W.classList.contains("dot")?b.height:big,bt=b.top+(b.height-bh)/2,s0=a.height/bh,
             bell=Math.sin(u*Math.PI),
             x=a.left+(b.left-a.left)*u+(k-(N-1)/2)*bell*big*.22,
-            y=a.top+(b.top-a.top)*u-bell*big*.18,
+            y=a.top+(bt-a.top)*u-bell*big*.18,
             sc=s0+(1-s0)*Math.pow(u,1.7);
         f.style.visibility="visible";L.style.visibility="hidden";W.style.visibility="hidden";
         f.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) rotate("+((k-(N-1)/2)*bell*7).toFixed(2)+"deg) scale("+sc.toFixed(4)+")";
